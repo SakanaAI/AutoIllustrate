@@ -15,7 +15,8 @@ export function readJson(file: string): unknown | null {
     return null;
   }
   try {
-    return JSON.parse(raw);
+    // Windows agents may write a UTF-8 BOM; JSON.parse rejects it.
+    return JSON.parse(raw.replace(/^\uFEFF/, ""));
   } catch {
     return null;
   }

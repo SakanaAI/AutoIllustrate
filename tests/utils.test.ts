@@ -115,3 +115,14 @@ test("fileExists / fileNonEmpty", () => {
   assert.equal(fileExists(path.join(dir, "nope")), false);
   assert.equal(fileExists(dir), false);
 });
+
+test("readJsonString reads a report written with a UTF-8 BOM", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "reports-bom-"));
+  try {
+    const file = path.join(dir, "style_report.json");
+    fs.writeFileSync(file, '\uFEFF{"status":"ok"}', "utf8");
+    assert.equal(readJsonString(file, "status"), "ok");
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
